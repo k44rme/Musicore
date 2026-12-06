@@ -33,7 +33,10 @@
 			},
 			"assetProtocol": {
 				"enable": true,
-				"scope": ["$AUDIO/**", "$CONFIG"]
+				"scope": [
+					"$AUDIO/**",
+					"$CONFIG"
+				]
 			}
 		}
 	},

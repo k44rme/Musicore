@@ -5,6 +5,3 @@
 [submodule "services"]
 	path = services
 	url = https://github.com/k44rme/musicore-services
-[submodule "musicore-services"]
-	path = musicore-services
-	url = https://github.com/k44rme/musicore-services

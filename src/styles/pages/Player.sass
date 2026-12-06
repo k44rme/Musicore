@@ -2,10 +2,6 @@
 @use '../General' as *
 
 
-.player--page
-    & > #label, & > #artist
-        color: var(--player-font-color)
-
 .player-cover
     width: 250px
     height: 250px
@@ -18,9 +14,18 @@
         stroke: var(--player-cover-icon-stroke-color)
         margin: 50px
 
-
 .non-cover
     background-color: var(--player-non-cover-background-color)
+
+.general-panel
+    height: 75vh
+    width: inherit
+    display: flex
+    flex-direction: column
+    justify-content: center
+    
+    & > #label, & > #artist
+        color: var(--player-font-color)
 
 .control-btn
     @include reset-btn()
@@ -30,6 +35,7 @@
 
     cursor: pointer
     font-family: 'Nunito', sans-serif
+    color: var(--player-font-color)
 
 .control-btns
     width: 150px
@@ -37,22 +43,12 @@
     padding: 15px 0px
 
     display: flex
-
-.previous-btn
-    align-self: flex-start
-    color: var(--player-font-color)
-
-.play-btn
-    align-self: center
-    color: var(--player-font-color)
-
-.next-btn
-    align-self: flex-end
-    color: var(--player-font-color)
+    justify-content: space-evenly
 
 .duration-controller
     display: flex
     width: 45dvw
+    max-width: 600px
     margin: 0 auto
 
     &-range

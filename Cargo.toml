@@ -10,3 +10,4 @@ repository = "https://github.com/k44rme/Musicore"
 
 [workspace.dependencies]
 webserver = { path = "/webserver" }
+services = { path = "/services" }

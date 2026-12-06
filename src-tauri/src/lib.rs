@@ -16,9 +16,12 @@ pub fn run() {
 		.plugin(tauri_plugin_os::init())
 		.plugin(tauri_plugin_opener::init())
 		.plugin(tauri_plugin_fs::init())
+		.plugin(tauri_plugin_dialog::init())
 		.invoke_handler(
 			tauri::generate_handler![
 				music::get_music_files,
+				music::count_music_files,
+				music::music_dir,
 
 				config::read_config,
 				config::edit_music_path,

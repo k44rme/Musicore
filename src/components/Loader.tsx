@@ -12,14 +12,14 @@ function Loader() {
                         width: 50px;
                         height: 50px;
                         display: grid;
-                        margin: auto;
+                        margin: 50vh auto;
                         border:4px solid #0000;
                         border-radius: 50%;
                         border-color: #E4E4ED #0000;
                         animation: s6 3s infinite linear;
                     }
                     .custom-loader::before,
-                    .custom-loader::after {    
+                    .custom-loader::after {
                         content: "";
                         grid-area: 1/1;
                         margin: 2px;

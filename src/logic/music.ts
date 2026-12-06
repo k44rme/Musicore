@@ -2,29 +2,29 @@ import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
 import { MusicFile } from "../structs";
 
-function music() {
+function music(folder_path?: string) {
 	const [music, setMusic] = useState<MusicFile[]>([]);
-	const [path, setPath] = useState<string>();
+	const [path, setPath] = useState<any>();
 	const [ready, setReady] = useState(false);
 	const [err, setErr] = useState("");
 
 	useEffect(() => {
+		if (!path) return;
 
-		const loadConfig = async () => {
+		const loadDefaultPath = async () => {
 			try {
-				const res = await invoke<string>("get_music");
+				let res = await invoke<string>("music_dir");
+				console.log("Res: ", res)
 				setPath(res);
-				console.log("Config was found");
-			} catch (e) {
-				console.log(e);
+				setReady(true);
+			} catch (error) {
+				console.error(error);
 			}
-		};
+		}
 
-		loadConfig();
-		setReady(true);
+		loadDefaultPath();
 	}, []);
-
-	console.log("Config:", path);
+	console.log("Default path: ", path)
 
 	let music_path;
 	useEffect(() => {
@@ -33,7 +33,7 @@ function music() {
 		const loadMusic = async () => {
 			try {
 				const result = await invoke<string>("get_music_files", {
-					musicPath: path,
+					musicPath: folder_path || path,
 				});
 				setMusic(JSON.parse(result));
 				console.log("Music loaded");
@@ -54,7 +54,8 @@ function music() {
 		music: music,
 		music_path: music_path,
 		err: err,
-		ready: ready
+		ready: ready,
+		length: music.length,
 	};
 }
 

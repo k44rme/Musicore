@@ -1,7 +1,7 @@
 import "@style/Settings.sass";
 import Icon from "./Icon";
 import { useTranslation } from "react-i18next";
-import { ChangeEventHandler } from "react";
+import { ChangeEventHandler, SubmitEventHandler, useState } from "react";
 
 function Setting({
 	title,
@@ -10,10 +10,12 @@ function Setting({
 	className,
 	id,
 	value,
-	dropdownClassName,
+	itemClassName,
 	dropdownName,
 	onChange,
-	selected
+	selected,
+	inputSubmit,
+	defaultValue
 }: {
 	title: string;
 	desc: string;
@@ -21,20 +23,31 @@ function Setting({
 	className?: string;
 	id?: string;
 	value?: { value: string; label: string }[];
-	dropdownClassName?: string;
+	itemClassName?: string;
 	defaultValue?: string;
 	onChange?: ChangeEventHandler<HTMLSelectElement, HTMLSelectElement>;
-	dropdownName: string;
-	selected?: string
+	dropdownName?: string;
+	selected?: string;
+	inputSubmit?: SubmitEventHandler<HTMLFormElement>;
 }) {
 	switch (type) {
 		case "text":
+			const [val, setVal] = useState(defaultValue);
 			return (
-				<div className={"setting " + className} id={id}>
-					<span className="setting-title">{title}</span>
+				<form className={className} id={id} onSubmit={inputSubmit}>
+					<h2 className="setting-title">{title}</h2>
+					<div className="value-wrapper">
+						<input
+							type="text"
+							name={className + "-input"}
+							className={itemClassName}
+							value={val}
+							onChange={(e) => setVal(e.target.value)}
+						/>
+						<button type="submit">Ok</button>
+					</div>
 					<span className="setting-desc">{desc}</span>
-					<input type="text" name="" id="setting-value" />
-				</div>
+				</form>
 			);
 		case "dropdown":
 			if (!value) return;
@@ -43,7 +56,7 @@ function Setting({
 					<div className="setting-wrapper">
 						<span className="setting-title">{title}</span>
 						<select
-							className={dropdownClassName + " dropdown"}
+							className={itemClassName}
 							onChange={onChange}
 							name={dropdownName}
 							defaultValue={selected}
@@ -129,7 +142,9 @@ function Settings() {
 				</div>
 				<div className="main-settings-container">
 					<div id="general">
-						<h2 className="general-setting-header">{t("main_tab.app")}</h2>
+						<h2 className="general-setting-header">
+							{t("main_tab.app")}
+						</h2>
 						<Setting
 							title={t("main_tab.lang.name")}
 							desc={t("main_tab.lang.desc")}
@@ -147,10 +162,12 @@ function Settings() {
 							]}
 							dropdownName="language_selector"
 							onChange={(e) => {
-									i18n.changeLanguage(e.target.value)
-									localStorage.setItem("i18nextLng", e.target.value)
-								}
-							}
+								i18n.changeLanguage(e.target.value);
+								localStorage.setItem(
+									"i18nextLng",
+									e.target.value,
+								);
+							}}
 							selected={localStorage.getItem("i18nextLng") || ""}
 						/>
 						<Setting
@@ -161,23 +178,41 @@ function Settings() {
 							value={[
 								{
 									value: "musicore_beach",
-									label: "Musicore Beach"
+									label: "Musicore Beach",
 								},
 								{
 									value: "night_beach",
-									label: "Musicore Night Beach"
+									label: "Musicore Night Beach",
 								},
 								{
 									value: "gruvbox",
-									label: "Gruvbox"
-								}
+									label: "Gruvbox",
+								},
 							]}
 							dropdownName="language_selector"
 							onChange={(e) => {
-								localStorage.setItem("user_theme", e.target.value)
-								window.location.reload()
+								localStorage.setItem(
+									"user_theme",
+									e.target.value,
+								);
 							}}
 							selected={localStorage.getItem("user_theme") || ""}
+						/>
+						<Setting
+							title="Music"
+							desc="Select main music path"
+							type="text"
+							className="main-music-setting"
+							itemClassName="main-music-setting-value"
+							inputSubmit={(e) => {
+								e.preventDefault()
+								localStorage.setItem(
+									"main_music_path",
+									e.target.value || "",
+								);
+								console.log("Data set successfully");
+							}}
+							defaultValue={localStorage.getItem("main-music-path") || ""}
 						/>
 					</div>
 				</div>

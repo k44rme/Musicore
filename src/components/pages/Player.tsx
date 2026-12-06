@@ -215,76 +215,78 @@ function PlayerPage() {
 
 	return (
 		<div className="player--page Page">
-			<audio
-				src={initialize_song(track)}
-				className="player-music"
-				ref={audio_el}
-				onLoadedMetadata={(e) => {
-					setTotalDuration(e.currentTarget.duration);
-				}}
-				key={track}
-				autoPlay={autoplay}
-			/>
-			{cover == "" ? (
-				<div className="player-cover non-cover">
-					<PlayerIcon icon="music" className="player-cover-icon" />
+			<div className="general-panel">
+				<audio
+					src={initialize_song(track)}
+					className="player-music"
+					ref={audio_el}
+					onLoadedMetadata={(e) => {
+						setTotalDuration(e.currentTarget.duration);
+					}}
+					key={track}
+					autoPlay={autoplay}
+				/>
+				{cover == "" ? (
+					<div className="player-cover non-cover">
+						<PlayerIcon icon="music" className="player-cover-icon" />
+					</div>
+				) : (
+					<img
+						src={"data:image/png;base64, " + cover}
+						alt=""
+						className="player-cover"
+					/>
+				)}
+				<h2 style={{ fontSize: "30px", textAlign: "center" }} id="label">
+					{label}
+				</h2>
+				<span
+					style={{
+						display: "block",
+						textAlign: "center",
+						fontSize: "20px",
+						marginTop: "5px",
+					}}
+					id="artist"
+				>
+					{artist}
+				</span>
+				<div className="duration-controller">
+					<span className="duration-label current-duration">
+						{formatTime(currentDuration)}
+					</span>
+					<input
+						type="range"
+						name="duration-controller"
+						min="0"
+						max={Math.ceil(totalDuration) - 1}
+						className="duration-controller-range"
+						value={Math.ceil(currentDuration)}
+						onChange={handleSeek}
+						step="1"
+					/>
+					<span className="duration-label total-duration">
+						{formatTime(totalDuration)}
+					</span>
 				</div>
-			) : (
-				<img
-					src={"data:image/png;base64, " + cover}
-					alt=""
-					className="player-cover"
-				/>
-			)}
-			<h2 style={{ fontSize: "30px", textAlign: "center" }} id="label">
-				{label}
-			</h2>
-			<span
-				style={{
-					display: "block",
-					textAlign: "center",
-					fontSize: "20px",
-					marginTop: "5px",
-				}}
-				id="artist"
-			>
-				{artist}
-			</span>
-			<div className="duration-controller">
-				<span className="duration-label current-duration">
-					{formatTime(currentDuration)}
-				</span>
-				<input
-					type="range"
-					name="duration-controller"
-					min="0"
-					max={Math.ceil(totalDuration) - 1}
-					className="duration-controller-range"
-					value={Math.ceil(currentDuration)}
-					onChange={handleSeek}
-					step="1"
-				/>
-				<span className="duration-label total-duration">
-					{formatTime(totalDuration)}
-				</span>
-			</div>
 
-			<div className="control-btns">
-				<button
-					className="control-btn previous-btn"
-					onClick={() => changeTrack("previous")}
-				>
-					<PlayerIcon icon="previous" />
-				</button>
-				<button className="control-btn play-btn" onClick={togglePlay}>
-					<PlayerIcon icon={icon} />
-				</button>
-				<button
-					className="control-btn next-btn"
-					onClick={() => changeTrack("next")}
-				>
-					<PlayerIcon icon="next" />
-				</button>
+				<div className="control-btns">
+					<button
+						className="control-btn previous-btn"
+						onClick={() => changeTrack("previous")}
+					>
+						<PlayerIcon icon="previous" />
+					</button>
+					<button className="control-btn play-btn" onClick={togglePlay}>
+						<PlayerIcon icon={icon} />
+					</button>
+					<button
+						className="control-btn next-btn"
+						onClick={() => changeTrack("next")}
+					>
+						<PlayerIcon icon="next" />
+					</button>
+				</div>
 			</div>
 
 			<div className="bottom-panel">

@@ -134,14 +134,14 @@ button[popoverTargetAction='hide']
         grid-template-columns: 2fr 1fr
         padding: 10px 10px
 
-        > .setting-title
-            font-size: 23px
-            font-weight: 600
-            color: var(--setting-title-color)
+.setting-title
+    font-size: 23px
+    font-weight: 600
+    color: var(--setting-title-color)
 
-        > .setting-desc
-            color: oklch(from var(--setting-description-color) 0.9 c h / .4)
-            padding-top: 5px
+.setting-desc
+    color: oklch(from var(--setting-description-color) 0.7 c h / .4)
+    padding-top: 5px
 
 #general
     height: 100%
@@ -154,6 +154,7 @@ button[popoverTargetAction='hide']
     border-radius: 7px
     background-color: var(--setting-dropdown-background-color)
     color: var(--setting-dropdown-item-color)
+    margin-right: 20px
 
     &:focus
         outline: none
@@ -165,3 +166,40 @@ select::picker(select)
     appearance: base-select
     border-radius: 7px
     accent-color: var(--setting-select-accent-color)
+
+    &:focus
+        outline: none
+
+.main-music-setting
+    width: 90%
+    background-color: var(--setting-background-color)
+    margin: 0 auto
+    height: 75px
+    border-radius: 10px
+    margin-top: 15px
+
+    display: grid
+    grid-template-columns: 2fr 1fr
+    padding: 10px 10px
+
+    > .value-wrapper
+        display: flex
+        input
+            border-top-left-radius: 17px
+            border-bottom-left-radius: 17px
+            width: 100%
+            border: none
+            padding: 
+                left: 10px
+                right: 10px
+
+            &:focus
+                outline: none
+
+            & + button[type="submit"]
+                width: 50px
+                border: none
+                border-top-right-radius: 17px
+                border-bottom-right-radius: 17px
+                display: inline-block
+                margin-right: 10px
