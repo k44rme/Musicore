@@ -2,3 +2,6 @@
 	path = webserver
 	url = https://github.com/k44rme/Musicore-api
 
+[submodule "services"]
+	path = services
+	url = https://github.com/k44rme/musicore-services
