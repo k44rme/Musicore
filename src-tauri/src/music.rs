@@ -24,9 +24,7 @@ pub fn get_music_files(music_path: std::path::PathBuf) -> Result<std::string::St
 		let file_name = dir.replace(&path, "").replace("/", "").replace("\\", "");
 		let x = i.unwrap().file_type().unwrap().is_file();
 
-		if x && file_name.ends_with(".mp3") {
-			let id = rand::random::<u8>();
-			let id = format!("{:03}", id);
+		if x && (file_name.ends_with(".mp3") || file_name.ends_with(".m4a")) {
 			let path = format!("{}/{}", music_path.to_string_lossy().to_string(), file_name);
 			let tag = Tag::read_from_path(&path).unwrap();
 			let title = tag.title().unwrap().to_string();
@@ -57,14 +55,11 @@ pub fn get_music_files(music_path: std::path::PathBuf) -> Result<std::string::St
 			}
 
 			let song = MusicFile {
-				id: id.to_string(),
-				file_name: file_name.to_string(),
 				title: title.to_string(),
 				artist: artist.to_string(),
 				duration: dur.to_string(),
-				durationNum: secs,
-				image: img,
-				path: path.clone(),
+				img,
+				source: path
 			};
 
 			files.push(song);
@@ -107,14 +102,11 @@ pub fn music_dir(app: AppHandle) -> Result<PathBuf, tauri::Error> {
 
 #[derive(serde::Serialize)]
 pub struct MusicFile {
-	id: String,
-	file_name: String,
 	title: String,
 	artist: String,
+	img: String,
 	duration: String,
-	durationNum: u64,
-	image: String,
-	path: String,
+	source: String,
 }
 
 mod tests {

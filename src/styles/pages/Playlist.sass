@@ -1,0 +1,38 @@
+@use '../Variables' as *
+
+.information-wrapper
+    width: 100%
+    background-color: oklab(from var(--sidebar-background) .24 a b)
+    height: 250px
+
+.playlist
+
+    &-information
+        max-width: 600px
+        height: 100%
+
+        display: grid
+        grid-template-columns: 175px 1fr
+        color: var(--sidebar-profile-username-color)
+
+        margin: 0px auto
+
+    &-cover
+        $size: 175px
+        $shadow-opacity: 0.6
+
+        width: $size
+        height: $size
+
+        margin: auto
+
+        box-shadow: 10px 10px 5px 0px rgba(0,0,0,$shadow-opacity)
+        -webkit-box-shadow: 10px 10px 5px 0px rgba(0,0,0,$shadow-opacity)
+        -moz-box-shadow: 10px 10px 5px 0px rgba(0,0,0,$shadow-opacity)
+
+    &-data-wrapper
+        margin: auto
+
+        display: flex
+        flex-direction: column
+        gap: 10px

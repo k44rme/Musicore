@@ -1,14 +1,15 @@
 import { lazy, Suspense } from "react";
 import "@style/pages/Library.sass";
-import "@style/Music.sass";
+import "@style/Playlists.sass";
 import Loader from "../Loader";
 
+const Playlists = lazy(() => import("../Playlists"));
+
 function Library() {
-	const Music = lazy(() => import("../Music"));
 
 	return (
 		<Suspense fallback={<Loader />}>
-			<Music />
+			<Playlists />
 		</Suspense>
 	);
 }

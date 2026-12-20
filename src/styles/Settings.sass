@@ -121,9 +121,8 @@ button[popoverTargetAction='hide']
     width: calc( 100% - $vertical-tab-width )
     overflow: auto
 
-.language-setting
+.setting
     width: 90%
-    background-color: var(--setting-background-color)
     margin: 0 auto
     height: 75px
     border-radius: 10px
@@ -133,6 +132,9 @@ button[popoverTargetAction='hide']
         display: grid
         grid-template-columns: 2fr 1fr
         padding: 10px 10px
+
+    &:nth-of-type(odd)
+        background-color: var(--setting-background-color)
 
 .setting-title
     font-size: 23px
@@ -163,21 +165,34 @@ button[popoverTargetAction='hide']
     color: var(--setting-dropdown-item-color)
 
 select::picker(select)
-    appearance: base-select
+    appearance: none
     border-radius: 7px
     accent-color: var(--setting-select-accent-color)
 
     &:focus
         outline: none
 
-.main-music-setting
-    width: 90%
-    background-color: var(--setting-background-color)
-    margin: 0 auto
-    height: 75px
-    border-radius: 10px
-    margin-top: 15px
+select
+    -webkit-appearance: none
+    -moz-appearance: none
+    -ms-appearance: none
+    appearance: base-select
+    outline: 0
+    box-shadow: none
+    border: 0 !important
+    background: var(--setting-dropdown-background-color)
+    background-image: none
 
+    flex: 1
+    padding: 0.5em
+    color: var(--setting-dropdown-item-color)
+    cursor: pointer
+
+    option::checked
+        background-color: var(--setting-select-accent-color) !important
+        color: var(--setting-dropdown-item-color)
+
+.main-music-setting
     display: grid
     grid-template-columns: 2fr 1fr
     padding: 10px 10px
@@ -189,7 +204,7 @@ select::picker(select)
             border-bottom-left-radius: 17px
             width: 100%
             border: none
-            padding: 
+            padding:
                 left: 10px
                 right: 10px
 

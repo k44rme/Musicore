@@ -1,15 +1,46 @@
 import { Link } from "react-router-dom";
-import { MusicFile } from "../structs";
 import { useEffect, useRef, useState } from "react";
 import "../structs";
 import "@style/Music.sass";
 import Icon from "./Icon";
-import music_fn from "../logic/music";
+import { songs, Song } from "../logic/web_handler";
 
-function Music({ folders }: { folders?: string[] }) {
-	const music = folders
-		? folders.flatMap((folder) => music_fn(folder).music)
-		: music_fn().music;
+function Music({ data = [] }: { data?: number[] }) {
+	const [music, setMusic] = useState<Song[]>([]);
+
+	useEffect(() => {
+		if (!data || data.length === 0) {
+			setMusic([]);
+			return;
+		}
+
+		let cancelled = false;
+
+		const loadSongs = async () => {
+			try {
+				let arr = [];
+
+				for (let i = 0; i < data.length; i++) {
+					let id = data[i].toString();
+					let res = await songs({ id });
+					arr.push(res[0]);
+				}
+
+
+				setMusic(arr);
+				setVisibleSongsCount(3);
+			} catch (err) {
+				console.error("Failed to load songs:", err);
+				if (!cancelled) setMusic([]);
+			}
+		}
+
+		loadSongs();
+
+		return () => {
+			cancelled = true;
+		};
+	}, [data]);
 
 	const [visibleSongsCount, setVisibleSongsCount] = useState(3);
 	const IntersectionRef = useRef<HTMLDivElement>(null);
@@ -46,11 +77,11 @@ function Music({ folders }: { folders?: string[] }) {
 	});
 
 	if (music) {
-		console.log("Config found, music is loading...");
+		/* console.log("Config found, music is loading..."); */
 
 		return (
 			<div className="song-list" ref={IntersectionRef}>
-				{visibleSongs.map((file: MusicFile, index: number) => {
+				{visibleSongs.map((file: Song, index: number) => {
 					let queue = {
 						index: index,
 						file: music,
@@ -60,11 +91,11 @@ function Music({ folders }: { folders?: string[] }) {
 					let song = "song song-" + (index + 1);
 					return (
 						<div
-							key={file.file_name}
+							key={file.id}
 							className={song}
 							ref={IntersectionRef}
 						>
-							{file.image == "" ? (
+							{file.img == "" ? (
 								<div className="none-song-cover">
 									<span className="none-song-cover-background"></span>
 									<Icon
@@ -75,7 +106,7 @@ function Music({ folders }: { folders?: string[] }) {
 							) : (
 								<img
 									src={
-										"data:image/png;base64, " + file?.image
+										/* "data:image/png;base64, " +  */ file?.img
 									}
 									alt=""
 									className="song-cover"

@@ -9,6 +9,7 @@ import "@style/App.sass"
 import Library from "./components/pages/Library";
 
 import '../i18n'
+import PlaylistPage from "./components/pages/Playlist";
 
 const router = createBrowserRouter([
     {
@@ -20,7 +21,7 @@ const router = createBrowserRouter([
         { path: "/play/:song-id", element: <PlayerPage /> },
         { path: "/discover", element: <></> },
         { path: "/library", element: <Library /> },
-        { path: "/playlist/:playlist", element: <></> }
+        { path: "/playlist/:playlist-id", element: <PlaylistPage /> }
       ]
     },
 ])

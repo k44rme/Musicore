@@ -53,7 +53,8 @@
 		"resources": [
 			"../assets/*",
 			"../assets/icons/*.svg",
-			"../musicore.config.toml"
+			"../musicore.config.toml",
+			"./database.db"
 		]
 	}
 }

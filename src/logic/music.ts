@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
 import { MusicFile } from "../structs";
+import { add_song, Song } from "./web_handler";
 
 function music(folder_path?: string) {
 	const [music, setMusic] = useState<MusicFile[]>([]);
@@ -14,17 +15,17 @@ function music(folder_path?: string) {
 		const loadDefaultPath = async () => {
 			try {
 				let res = await invoke<string>("music_dir");
-				console.log("Res: ", res)
+				console.log("Res: ", res);
 				setPath(res);
 				setReady(true);
 			} catch (error) {
 				console.error(error);
 			}
-		}
+		};
 
 		loadDefaultPath();
 	}, []);
-	console.log("Default path: ", path)
+	console.log("Default path: ", path);
 
 	let music_path;
 	useEffect(() => {
@@ -57,6 +58,12 @@ function music(folder_path?: string) {
 		ready: ready,
 		length: music.length,
 	};
+}
+
+export function add_songs_into_db(list: Song[]) {
+	for (let i: number = 0; i < list.length; i++) {
+		add_song(list[i]);
+	}
 }
 
 export default music;

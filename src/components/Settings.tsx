@@ -1,85 +1,98 @@
 import "@style/Settings.sass";
 import Icon from "./Icon";
 import { useTranslation } from "react-i18next";
-import { ChangeEventHandler, SubmitEventHandler, useState } from "react";
+import {
+	ChangeEventHandler,
+	SubmitEventHandler,
+	useEffect,
+	useState,
+} from "react";
+import { invoke } from "@tauri-apps/api/core";
 
-function Setting({
+function Text({
 	title,
 	desc,
-	type,
+	defaultValue,
+	className,
+	id,
+	inputSubmit,
+	itemClassName,
+}: {
+	title: string;
+	desc: string;
+	defaultValue?: string;
+	className?: string;
+	id?: string;
+	inputSubmit?: SubmitEventHandler<HTMLFormElement>;
+	itemClassName?: string;
+}) {
+	const [val, setVal] = useState(defaultValue);
+	return (
+		<form className={className} id={id} onSubmit={inputSubmit}>
+			<h2 className="setting-title">{title}</h2>
+			<div className="value-wrapper">
+				<input
+					type="text"
+					name={className + "-input"}
+					className={itemClassName}
+					value={val}
+					onChange={(e) => setVal(e.target.value)}
+				/>
+				<button type="submit">Ok</button>
+			</div>
+			<span className="setting-desc">{desc}</span>
+		</form>
+	);
+}
+
+function Dropdown({
+	title,
+	desc,
 	className,
 	id,
 	value,
 	itemClassName,
-	dropdownName,
+	name,
 	onChange,
 	selected,
-	inputSubmit,
-	defaultValue
 }: {
 	title: string;
 	desc: string;
-	type: "dropdown" | "text" | "slider";
 	className?: string;
 	id?: string;
 	value?: { value: string; label: string }[];
 	itemClassName?: string;
-	defaultValue?: string;
+	name?: string;
 	onChange?: ChangeEventHandler<HTMLSelectElement, HTMLSelectElement>;
-	dropdownName?: string;
 	selected?: string;
-	inputSubmit?: SubmitEventHandler<HTMLFormElement>;
 }) {
-	switch (type) {
-		case "text":
-			const [val, setVal] = useState(defaultValue);
-			return (
-				<form className={className} id={id} onSubmit={inputSubmit}>
-					<h2 className="setting-title">{title}</h2>
-					<div className="value-wrapper">
-						<input
-							type="text"
-							name={className + "-input"}
-							className={itemClassName}
-							value={val}
-							onChange={(e) => setVal(e.target.value)}
-						/>
-						<button type="submit">Ok</button>
-					</div>
-					<span className="setting-desc">{desc}</span>
-				</form>
-			);
-		case "dropdown":
-			if (!value) return;
-			return (
-				<div className={"setting " + className} id={id}>
-					<div className="setting-wrapper">
-						<span className="setting-title">{title}</span>
-						<select
-							className={itemClassName}
-							onChange={onChange}
-							name={dropdownName}
-							defaultValue={selected}
-						>
-							{value.map((item, index) => {
-								return (
-									<option
-										key={index}
-										className="dropdown-item"
-										value={item.value}
-									>
-										{item.label}
-									</option>
-								);
-							})}
-						</select>
-						<span className="setting-desc">{desc}</span>
-					</div>
-				</div>
-			);
-		case "slider":
-			return <></>;
-	}
+	if (!value) return;
+	return (
+		<div className={"setting " + className} id={id}>
+			<div className="setting-wrapper">
+				<span className="setting-title">{title}</span>
+				<select
+					className={itemClassName}
+					onChange={onChange}
+					name={name}
+					defaultValue={selected}
+				>
+					{value.map((item, index) => {
+						return (
+							<option
+								key={index}
+								className="dropdown-item"
+								value={item.value}
+							>
+								{item.label}
+							</option>
+						);
+					})}
+				</select>
+				<span className="setting-desc">{desc}</span>
+			</div>
+		</div>
+	);
 }
 
 function Settings() {
@@ -145,22 +158,25 @@ function Settings() {
 						<h2 className="general-setting-header">
 							{t("main_tab.app")}
 						</h2>
-						<Setting
+						<Dropdown
 							title={t("main_tab.lang.name")}
 							desc={t("main_tab.lang.desc")}
-							className="language-setting"
-							type="dropdown"
+							className="language-setting setting"
 							value={[
 								{
 									value: "en",
 									label: "English",
 								},
 								{
+									value: "de",
+									label: "Deutsch",
+								},
+								{
 									value: "ru",
 									label: "Русский",
 								},
 							]}
-							dropdownName="language_selector"
+							name="language_selector"
 							onChange={(e) => {
 								i18n.changeLanguage(e.target.value);
 								localStorage.setItem(
@@ -170,11 +186,10 @@ function Settings() {
 							}}
 							selected={localStorage.getItem("i18nextLng") || ""}
 						/>
-						<Setting
+						<Dropdown
 							title={t("main_tab.theme.name")}
 							desc={t("main_tab.theme.desc")}
-							className="language-setting"
-							type="dropdown"
+							className="theme-setting setting"
 							value={[
 								{
 									value: "musicore_beach",
@@ -189,7 +204,7 @@ function Settings() {
 									label: "Gruvbox",
 								},
 							]}
-							dropdownName="language_selector"
+							name="theme_selector"
 							onChange={(e) => {
 								localStorage.setItem(
 									"user_theme",
@@ -198,21 +213,30 @@ function Settings() {
 							}}
 							selected={localStorage.getItem("user_theme") || ""}
 						/>
-						<Setting
+						<Text
 							title="Music"
 							desc="Select main music path"
-							type="text"
-							className="main-music-setting"
+							className="main-music-setting setting"
 							itemClassName="main-music-setting-value"
-							inputSubmit={(e) => {
-								e.preventDefault()
-								localStorage.setItem(
-									"main_music_path",
-									e.target.value || "",
-								);
+							inputSubmit={async (e) => {
+								e.preventDefault();
+
+								try {
+									let res = await invoke("edit_music_path", {
+										new_music_path: e.target.value,
+									});
+									console.log(res);
+								} catch (error) {
+									console.error(
+										`Something wrong with music path editing: ${error}`,
+									);
+								}
+
 								console.log("Data set successfully");
 							}}
-							defaultValue={localStorage.getItem("main-music-path") || ""}
+							defaultValue={
+								localStorage.getItem("main-music-path") || ""
+							}
 						/>
 					</div>
 				</div>

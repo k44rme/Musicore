@@ -11,7 +11,7 @@ function PlayerPage() {
 	const [label, setLabel] = useState("");
 	const [artist, setArtist] = useState("");
 	const [cover, setCover] = useState("");
-	const [autoplay, setAutoplay] = useState(true);
+	const [autoplay, setAutoplay] = useState(false);
 	const [volumeIcon, setVolumeIcon] = useState(0);
 	const [volume, setVolume] = useState(50);
 	const [mute, setMuteState] = useState(false);
@@ -23,7 +23,7 @@ function PlayerPage() {
 
 	const initialize_song = plr.init;
 
-	const track: string = song?.file[song.index].file_name ?? "";
+	const track: string = song?.file[song.index].source ?? "";
 
 	const formatTime = (seconds: number) => {
 		if (!isFinite(seconds) || seconds < 0) return "0:00";
@@ -50,9 +50,16 @@ function PlayerPage() {
 			setIcon("pause");
 		}
 
+		const isExternalUrl = (s: string) => /^https?:\/\//i.test(s);
+		
 		setLabel(song.file[song.index].title);
 		setArtist(song.file[song.index].artist);
-		setCover(song.file[song.index].image);
+
+		if (isExternalUrl(cover))
+			setCover("data:image/png;base64, " + song.file[song.index].img);
+		else setCover(song.file[song.index].img);
+		
+		console.log("Cover:", cover);
 
 		audio.volume = song.volume / 100;
 		setVolume(audio.volume * 100);
@@ -172,11 +179,11 @@ function PlayerPage() {
 
 		if (newIndex < 0 || newIndex >= song.file.length) return;
 
-		const newTrack = song.file[newIndex].file_name;
+		const newTrack = song.file[newIndex].source;
 
 		setLabel(song.file[newIndex].title);
 		setArtist(song.file[newIndex].artist);
-		setCover(song.file[newIndex].image);
+		setCover(song.file[newIndex].img);
 
 		song.index = newIndex;
 
@@ -228,16 +235,22 @@ function PlayerPage() {
 				/>
 				{cover == "" ? (
 					<div className="player-cover non-cover">
-						<PlayerIcon icon="music" className="player-cover-icon" />
+						<PlayerIcon
+							icon="music"
+							className="player-cover-icon"
+						/>
 					</div>
 				) : (
 					<img
-						src={"data:image/png;base64, " + cover}
+						src={/* "data:image/png;base64, " +  */ cover}
 						alt=""
 						className="player-cover"
 					/>
 				)}
-				<h2 style={{ fontSize: "30px", textAlign: "center" }} id="label">
+				<h2
+					style={{ fontSize: "30px", textAlign: "center" }}
+					id="label"
+				>
 					{label}
 				</h2>
 				<span
@@ -277,7 +290,10 @@ function PlayerPage() {
 					>
 						<PlayerIcon icon="previous" />
 					</button>
-					<button className="control-btn play-btn" onClick={togglePlay}>
+					<button
+						className="control-btn play-btn"
+						onClick={togglePlay}
+					>
 						<PlayerIcon icon={icon} />
 					</button>
 					<button

@@ -42,7 +42,7 @@ pub fn get_config_path(app: tauri::AppHandle) -> Result<PathBuf, tauri::Error> {
         .expect("Failed to get document dir")
         .join("Musicore/");
 
-    println!("{}", path.display());
+    /* println!("{}", path.display()); */
     Ok(path)
 }
 
@@ -102,7 +102,7 @@ pub fn edit_music_path(new_music_path: &str, app: tauri::AppHandle) -> Result<()
     fs::write(&config_path, &new_contents)
         .map_err(|e| format!("Failed to write config to {:?}: {}", config_path, e))?;
 
-    let verify =
+    let _ =
         fs::read_to_string(&config_path).map_err(|e| format!("Failed to verify: {}", e))?;
 
     Ok(())

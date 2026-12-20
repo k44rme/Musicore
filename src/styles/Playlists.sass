@@ -1,0 +1,42 @@
+@use './Variables' as *
+
+.playlists
+    width: 90%
+    padding-top: 20px
+    margin: 0 auto
+
+    a
+        text-decoration: none
+        color: var(--sidebar-profile-username-color)
+
+.playlist
+    width: inherit
+    height: 125px
+    margin: 15px auto
+    display: flex
+    background-color: var(--sidebar-background)
+    padding: 10px 15px
+    border-radius: 12px
+
+    &-img
+        width: 100px
+        height: 100%
+
+    &-label
+        padding-top: 15px
+        font-weight: 800
+
+    &-details
+        display: flex
+        flex-direction: column
+        padding:
+            left: 25px
+
+        gap: 10px
+
+    &-author
+        color: oklch(from var(--sidebar-profile-username-color) .8 c h)
+        font-weight: 600
+
+    &-cover
+        border-radius: 7px

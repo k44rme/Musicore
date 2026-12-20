@@ -23,7 +23,7 @@ tauri = { version = "2", features = ["protocol-asset"] }
 webserver = { path = "../webserver" }
 
 tauri-plugin-opener = "2"
-tauri-plugin-fs = "2"
+tauri-plugin-fs = "2.8.0"
 
 # ✅ Core dependencies (works on all platforms)
 serde = { version = "1", features = ["derive"] }
@@ -42,7 +42,9 @@ dunce = "1.0.5"
 # ✅ Dependencies that may need platform-specific handling
 tiny_http = { version = "0.12.0", optional = true }
 tauri-plugin-os = "2"
-tauri-plugin-dialog = "2.7.3"
+tauri-plugin-dialog = "2.9.0"
+tauri-plugin-http = "2.10.0"
+tower-http = { version = "0.7.1", features = ["cors"] }
 
 # ✅ Android-specific dependencies
 [target.'cfg(target_os = "android")'.dependencies]

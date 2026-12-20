@@ -89,6 +89,11 @@ function MainPage() {
 			{/* <div className="usually-listening">
                 <h2 className="usually-listening-label">Часто прослушевамые</h2>
             </div> */}
+
+			<div className="from-device">
+				<h2 className="from-device-label">С Вашего устройства</h2>
+				
+			</div>
 		</div>
 	);
 }

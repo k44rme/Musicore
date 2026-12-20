@@ -2,101 +2,127 @@ import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Config, MusicFile } from "../structs";
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
+import { Song } from "./web_handler";
+import { resourceDir } from "@tauri-apps/api/path";
 
 type Player = {
-  index: number,
-  file: MusicFile[],
-  volume: number
-}
+	index: number;
+	file: Song[];
+	volume: number;
+};
 
 function player() {
-  const location = useLocation();
-  const song = location.state as Player | undefined;
-  const [config, setConfig] = useState<Config | null>(null);
-  const [ready, setReady] = useState(false);
+	const location = useLocation();
+	const song = location.state as Player | undefined;
+	const [config, setConfig] = useState<Config | null>(null);
+	const [ready, setReady] = useState(false);
 
-  const file = song?.file[song.index]
+	const file = song?.file[song.index];
 
-  useEffect(() => {
-    let cancelled = false;
-    const loadAudio = async () => {
-      try {
-        if (config == null ) {
-          let result = await invoke<string>("read_config");
-          if(!cancelled) setConfig(JSON.parse(result))
+	useEffect(() => {
+		let cancelled = false;
+		const loadAudio = async () => {
+			try {
+				if (config == null) {
+					let result = await invoke<string>("read_config");
+					if (!cancelled) setConfig(JSON.parse(result));
+				}
+			} catch (err) {
+				console.log(err);
+			} finally {
+				if (!cancelled) setReady(true);
+			}
+		};
+
+		loadAudio();
+
+		return () => {
+			cancelled = true;
+		};
+	}, [config]);
+
+	let RESOURCE_DIR: string | null = null;
+
+	async function initResourceDir(): Promise<void> {
+		try {
+			RESOURCE_DIR = await resourceDir(); // e.g. "C:\\Program Files\\MyApp\\resources"
+		} catch (e) {
+			console.error("Failed to resolve resource dir:", e);
+		}
+	}
+
+	const isExternalUrl = (s: string) => /^https?:\/\//i.test(s);
+	const isAbsolutePath = (s: string) => /^(\/|[A-Za-z]:[\\/]|\\\\)/.test(s);
+
+	function joinPath(base: string, rel: string): string {
+		const sep = base.includes("\\") ? "\\" : "/";
+		return `${base.replace(/[\\/]+$/, "")}${sep}${rel.replace(/^[\\/]+/, "")}`;
+	}
+
+	const initialize_song = (source: string): string => {
+		if (!source) return "";
+
+		let playableUrl: string;
+
+		if (isExternalUrl(source)) {
+			playableUrl = source; // https://… → unchanged
+		} else if (isAbsolutePath(source)) {
+			playableUrl = convertFileSrc(source); // already a real path
+		} else {
+			if (!RESOURCE_DIR) {
+				console.warn(
+					"Resource dir not initialized; cannot resolve:",
+					source,
+				);
+        console.log("Initializing resource dir...");
+        
+        let init_res = async () => {
+          initResourceDir()
         }
-      } catch (err) {
-        console.log(err);
-      } finally {
-        if (!cancelled) setReady(true);
-      }
-    }
 
-    loadAudio()
+        init_res();
+        console.log("Completed!");
+				return "";
+			}
+			playableUrl = convertFileSrc(joinPath(RESOURCE_DIR, source)); // relative → absolute → asset URL
+		}
 
-    return () => {
-      cancelled = true
-    }
-  }, [config])
+		const cached = sessionStorage.getItem("audio");
+		if (cached !== playableUrl)
+			sessionStorage.setItem("audio", playableUrl);
 
-  const initialize_song = (file_name: string): string => {
-    if (!config || !file) return "";
-    if (!config.music_path || !file.file_name) {
-      console.error("Missing music_path or file_name", {
-        music_path: config.music_path,
-        file_name: file.file_name,
-      });
-      return "";
-    }
-    try {
-      const fullPath = `${config.music_path}/${file_name}`;
+		return playableUrl;
+	};
 
-      const assetUrl = convertFileSrc(fullPath);
+	const audio_actions = (
+		audio_ref: React.RefObject<HTMLAudioElement | null>,
+		action: string,
+	) => {
+		let audio: HTMLAudioElement =
+			audio_ref?.current ?? document.createElement("audio");
+		switch (action) {
+			case "play":
+				audio.play();
+				break;
+			case "pause":
+				audio.pause();
+				break;
+			case "get_currentTime":
+				return audio.currentTime;
+			case "get_duration":
+				return audio.duration;
+			case "is_paused":
+				return audio.paused;
+		}
+	};
 
-      let asset = sessionStorage.setItem("audio", assetUrl)
-
-      let audio = sessionStorage.getItem("audio")
-      let audioURL: string | undefined = audio === null ? undefined : audio;
-      let assetURL: string = asset ?? "";
-    
-      if (audioURL != asset)  {
-        sessionStorage.setItem("audio", assetURL)
-      }
-
-      return audioURL ?? ""
-      
-    } catch (error) {
-      console.error("Failed to convert file path:", error);
-      return "";
-    }
-    
-  };
-  
-  const audio_actions = (audio_ref: React.RefObject<HTMLAudioElement | null>, action: string) => {
-    let audio: HTMLAudioElement = audio_ref?.current ?? document.createElement("audio")
-    switch (action) {
-      case "play":
-        audio.play();
-        break
-      case "pause": 
-        audio.pause();
-        break;
-      case "get_currentTime":
-        return audio.currentTime
-      case "get_duration": 
-        return audio.duration
-      case "is_paused":
-        return audio.paused
-    }
-  }
-
-  return {
-    init: initialize_song,
-    actions: audio_actions,
-    song: song,
-    file: file,
-    ready: ready
-  }
+	return {
+		init: initialize_song,
+		actions: audio_actions,
+		song: song,
+		file: file,
+		ready: ready,
+	};
 }
 
-export default player
+export default player;

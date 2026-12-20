@@ -1,0 +1,18 @@
+{
+	"vertical_tab": {
+		"general": "General",
+		"profile": "Profil"
+	},
+
+	"main_tab": {
+		"app": "Applikation",
+		"lang": {
+			"name": "Sprache",
+			"desc": "Anwendungssprache auswählen"
+		},
+		"theme": {
+			"name": "Thema",
+			"desc": "Anwendungsthema auswählen"
+		}
+	}
+}
